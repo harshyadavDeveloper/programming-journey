@@ -97,7 +97,6 @@
 4. Why didn't my `initState` change show up after a hot reload?
 5. What is a memory leak in Dart, and what is the fix?
 
-
 ## 60-second recap
 
 - AOT = compile before running (fast app, no hot reload). JIT = compile while running (slower, hot reload).
@@ -108,25 +107,32 @@
 ## Interview Q&A (Day 11)
 
 **JIT vs AOT, and why both**
+
 - JIT = compiled while running: slower start, warm-up, but enables hot reload. AOT = native machine code before running: fast start, predictable speed, smaller (no compiler shipped), no hot reload. Debug = JIT. Profile and release = AOT. Both: fast dev loop + fast production app.
 
 **Build modes**
+
 - Debug: JIT, hot reload, asserts, DevTools; slow on purpose. Profile: AOT, measure performance on a **real device**. Release: AOT, optimized, tree shaking, no asserts. Never judge performance in debug.
 
 **Reload / restart**
+
 - Hot reload keeps state and doesn't re-run `main()` or `initState`. Hot restart re-runs `main()` and resets state. Full restart rebuilds/reinstalls: state lost, needed for native changes.
 - Hot reload needs JIT because only a VM that compiles while running can load new code mid-run.
 - Text color in `build` -> hot reload. `initState` -> hot restart. Global variable initial value -> hot restart. Native Android code -> full restart.
 
 **Nothing changed after hot reload**
+
 - Say global/static **variable** initializers (not `const`): they're treated as state and not re-initialized. A **`const`** value change IS picked up by hot reload. Trap: `const foo = 1; final bar = foo;` changing `foo` doesn't update `bar`.
 
 **Mobile vs web**
+
 - Mobile: AOT to native machine code packaged with the Flutter engine. Not converted to Java/Kotlin/Swift. Web: JavaScript (dart2js) or WebAssembly. Tree shaking removes unused code.
 
 **GC and leaks**
+
 - Tracing, generational GC (young = frequent and cheap, old = rarer). Not reference counting like Swift. Leak = still-reachable object: undisposed controllers (`AnimationController`, `TextEditingController`), un-cancelled `StreamSubscription`/`Timer`, un-removed listeners. Fix with `dispose()`. Find with DevTools Memory (heap, allocations, retaining paths).
 
 **JIT vs AOT practical (measure properly)**
+
 - `time dart run hello.dart` vs `time ./hello_exe` (repeat 3 times). Tiny program shows the **startup** difference. A heavy loop shows the **speed** difference (my run: 300M-step loop ~1.10 s JIT vs ~0.33 s AOT).
 - `file hello_exe`: native executable (ELF on Linux, Mach-O on macOS, .exe on Windows), ~6 MB because the runtime is inside. Self-contained, needs no Dart SDK.
