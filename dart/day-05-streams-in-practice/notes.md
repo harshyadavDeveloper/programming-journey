@@ -59,7 +59,6 @@
 - Forgetting to cancel the debounce `Timer` in `dispose()`.
 - Emitting from a closed Cubit after an `await`.
 
-
 ## 60-second recap
 
 - Stream methods: `map`, `where`, `distinct` (consecutive only), `take`, `skip`. `asyncMap` awaits in order. `map(asyncFn)` is a trap.
@@ -70,31 +69,37 @@
 ## Interview Q&A (Day 5)
 
 **map vs asyncMap; what operations exist**
+
 - `map`/`where`/`take`/`skip`/`distinct` (consecutive only). `first`, `last`, `firstWhere`, `toList` return Futures.
 - `asyncMap` awaits a Future per event, **one at a time, in input order** (delays 300/200/100 = 600 ms total).
 - `map((n) async => ...)` gives `Stream<Future<T>>`. Use `asyncMap`.
 - Events from a plain stream are delivered via microtasks, so they run while an `asyncMap` element is still waiting on its Future.
 
 **Debounce vs throttle**
+
 - Debounce: act after X ms of silence (search box). Throttle: act at most once per X ms (scroll, spam-prone buttons).
 - Debouncer = cancel the previous `Timer`, start a new one. `dispose()` cancels the pending timer so no callback fires after the widget is gone.
 
 **Search race**
+
 - Out-of-order responses make a slow `a` overwrite `ab`. Debounce reduces calls but doesn't fix it.
 - Fixes: latest-query guard, rxdart `switchMap`, Bloc `restartable()` (cancels the previous handler's ability to emit). The old HTTP request still runs unless the client can cancel it.
 
 **Search-as-you-type (spoken frame): when / which / what / cleanup**
+
 - When: debounce ~300 ms, ignore short queries, reset on empty.
 - Which: don't trust old responses (switchMap/restartable/latest guard), cancel the request if possible.
 - What: initial, loading, success, empty, failure + retry. UI renders the state.
 - Cleanup: Bloc closes streams. In a State, cancel the timer in `dispose()`, check `mounted` after awaits.
 
 **Bloc / Cubit**
+
 - Streams under the hood: events in, states out, both broadcast, no replay (hence the `state` getter).
 - `emit` of an equal state is suppressed, so states need `==`/`hashCode` (Equatable).
 - After an `await`, the Cubit may be closed: check `isClosed` before `emit` (Cubit throws `StateError`; a Bloc handler's emit is ignored). `mounted` is for a widget's `State`.
 - Provider + ChangeNotifier for simple screen state. Bloc for complex flows, many events, testability. Streams for live feeds.
 
 **Combining streams**
+
 - No `combineLatest` in core. rxdart `combineLatest2` waits for both to emit once, then emits whenever either changes. `package:async` has `StreamGroup.merge`, `StreamZip`.
 - `BehaviorSubject` replays only the **latest** value to new listeners (not all past events).
