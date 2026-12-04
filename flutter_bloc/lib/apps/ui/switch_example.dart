@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_blocs/apps/bloc/switch/switch_bloc.dart';
 import 'package:flutter_blocs/apps/bloc/switch/switch_events.dart';
@@ -47,7 +47,7 @@ class _SwitchExampleState extends State<SwitchExample> {
               builder: (context, state) {
                 return Container(
                   height: 200,
-                  color: Colors.red.withOpacity(state.slider),
+                  color: Colors.red.withValues(alpha: state.slider),
                 );
               },
             ),
