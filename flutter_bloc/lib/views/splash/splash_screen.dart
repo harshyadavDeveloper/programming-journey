@@ -1,4 +1,4 @@
-import 'package:flutter_blocs/views/home/home_screen.dart';
+import 'package:flutter_blocs/config/routes_name.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -15,10 +15,7 @@ class _SplashScreenState extends State<SplashScreen> {
       body: Center(
         child: TextButton(
           onPressed: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => HomeScreen()),
-            );
+            Navigator.pushNamed(context, RoutesName.profileScreen);
           },
           child: Text('Home'),
         ),

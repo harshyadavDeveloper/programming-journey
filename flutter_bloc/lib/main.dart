@@ -1,3 +1,5 @@
+import 'package:flutter_blocs/config/routes.dart';
+import 'package:flutter_blocs/config/routes_name.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_blocs/apps/bloc/Image_picker/image_picker_bloc.dart';
@@ -5,7 +7,6 @@ import 'package:flutter_blocs/apps/bloc/counter/counter_bloc.dart';
 import 'package:flutter_blocs/apps/bloc/favourite_app/favourite_app_bloc.dart';
 import 'package:flutter_blocs/apps/bloc/post/post_bloc.dart';
 import 'package:flutter_blocs/apps/bloc/switch/switch_bloc.dart';
-import 'package:flutter_blocs/apps/ui/login_screen.dart';
 import 'package:flutter_blocs/repository/favourite_repository.dart';
 import 'package:flutter_blocs/repository/post_repository.dart';
 import 'package:flutter_blocs/utils/image_picker.dart';
@@ -28,9 +29,10 @@ class MyApp extends StatelessWidget {
       ],
       child: MaterialApp(
         title: 'Flutter Demo',
-        themeMode: ThemeMode.dark,
+        themeMode: ThemeMode.light,
         theme: ThemeData(brightness: Brightness.dark, useMaterial3: true),
-        home: const LoginScreen(),
+        initialRoute: RoutesName.splashScreen,
+        onGenerateRoute: Routes.generateRoute,
       ),
     );
   }
