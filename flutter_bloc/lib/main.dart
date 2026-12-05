@@ -1,4 +1,3 @@
-import 'package:equatable/equatable.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_blocs/apps/bloc/Image_picker/image_picker_bloc.dart';
@@ -35,14 +34,4 @@ class MyApp extends StatelessWidget {
       ),
     );
   }
-}
-
-class Person extends Equatable {
-  final String name;
-  final int age;
-
-  const Person({required this.name, required this.age});
-
-  @override
-  List<Object?> get props => [name, age];
 }
