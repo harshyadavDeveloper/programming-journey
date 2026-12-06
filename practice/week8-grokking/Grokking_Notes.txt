@@ -676,3 +676,93 @@ Earlier question: NP-complete (set covering is one of those hard ones).
 
 STILL CONFUSING
 ==================================================
+
+==================================================
+DAY 11 | DATE: __/__/2026 | CHAPTER 11: Dynamic Programming
+==================================================
+
+IN MY OWN WORDS
+DP solves a hard problem by breaking it into smaller sub-problems,
+solving each ONCE, and saving the answers so they can be reused. It
+works when the problem splits into sub-problems that don't interfere
+with each other. There's no single formula: the grid or table has to
+be designed for each problem.
+
+Fibonacci: naive recursion solves the same sub-problems again and
+again, O(2^n). Saving answers makes it O(n).
+
+Two ways:
+- Memoisation (top-down): recursion + a HashMap cache.
+- Tabulation (bottom-up): fill a table/grid from the smallest case up.
+
+KNAPSACK GRID
+Rows = items, columns = capacities (1 lb, 2 lb, ...). Each cell =
+the best value possible with the items so far at that capacity.
+Cell rule: max( cell above,
+                this item's value + best value for the leftover
+                capacity in the row above )
+
+CODE
+(paste memoised fib and count the calls)
+fib(10) naive: 177 calls. fib(10) memoised: ___ calls.
+
+EXERCISES
+11.1 Keyboard (1 lb, $1,000): don't steal. Best at 4 lb stays $3,500
+     (guitar + laptop). Keyboard + best at 3 lb = $3,000.
+11.2 Camping (6 lb): Water + Food + Camera = value 25, weight 6.
+     (paste the grid)
+11.3 Longest common substring "blue" / "clues" = "lue" (length 3).
+     (paste the FILLED grid. Diagonal 1, 2, 3 ends at E/E.)
+
+REAL USES
+Longest common subsequence: comparing DNA strands, and git diff.
+Levenshtein distance: how many edits turn one word into another
+(spell-check, and detecting copied text).
+(write one example in my own words)
+
+BIG O
+Fibonacci: O(2^n) -> O(n).
+Knapsack: O(items x capacity), one cell per item/capacity pair.
+
+WHAT I USED TO THINK
+(example: I thought DP always uses a grid. Fibonacci shows it doesn't.)
+
+CONNECTS TO
+Week 4: naive fib, 177 calls. Week 5: HashMap as a cache.
+Chapter 10: greedy fails on knapsack-style problems, DP doesn't.
+Chapter 4: divide and conquer. DP is similar, but it saves answers to
+overlapping sub-problems.
+
+STILL CONFUSING
+(suggestion: what is the difference between a common SUBSTRING and a
+common SUBSEQUENCE, and how does the grid rule change?)
+
+REAL USES (where this shows up in real life)
+
+1. DNA comparison (longest common subsequence)
+   Biologists compare two DNA strands to see how similar they are. The
+   longer the common sequence they share, the more related they are.
+   Same grid idea as my blue/clues exercise: one letter per row and
+   column, with the matches building up along a diagonal.
+
+2. git diff
+   When I run git diff, Git compares two versions of a file and finds
+   what they have in COMMON, so it can show only what changed. Finding
+   the longest common part is the same DP problem.
+
+3. Levenshtein distance (edit distance)
+   The minimum number of single-letter edits (insert, delete, replace)
+   needed to turn one word into another.
+   Example: "kitten" -> "sitting" = 3 edits
+            (k->s, e->i, add g).
+   Used in:
+   - Spell-check: if I type "helo", it suggests words that are 1 edit
+     away, like "hello".
+   - Catching copied or near-duplicate text: two documents that are only
+     a few edits apart are probably the same content.
+
+WHY THIS MATTERS
+Each of these builds a grid of sub-problems (smaller prefixes of the two
+inputs) and saves the answers. I wasn't just solving a grid puzzle in
+isolation: this is the same technique behind tools I already use.
+==================================================

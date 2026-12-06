@@ -415,4 +415,72 @@ class Main {
 
         return finalStations;
     }
+
+    // Chapter 11: Dynammic Programming
+    /*
+     ** 
+     * Context:** The chapter builds the 0/1 knapsack problem with a DP grid.
+     * Each row adds one item, each column is a capacity (1 lb to 4 lb), and each
+     * cell holds the best total value achievable so far.
+     ** 
+     * Base setup:**
+     * | Item | Weight | Value |
+     * |--------|--------|--------|
+     * | Guitar | 1 lb | $1,500 |
+     * | Stereo | 4 lb | $3,000 |
+     * | Laptop | 3 lb | $2,000 |
+     * 
+     * Knapsack capacity: 4 lb. Best haul without the new item: Guitar + Laptop =
+     * $3,500.
+     ** 
+     * Exercise:** Suppose you can also steal a mechanical keyboard
+     * (1 lb, $1,000). Should you steal it? Add it as a new row in the grid
+     * and check whether the best value in the 4 lb column changes.
+     ** 
+     */
+
+    // 11.1: Suppose you can steal another item: a mechanical keyboard player.
+    // It weighs 1 lb and is worth $1,000. Should you steal it?
+    // No. This is a maximization problem, so the new cell is max(previous best,
+    // keyboard value + best value for the remaining capacity). The previous best at
+    // 4 lb is $3,500 (guitar + laptop). Taking the keyboard leaves 3 lb, whose best
+    // is $2,000, for a total of $3,000. Since $3,000 < $3,500, the best haul
+    // doesn't change and the keyboard isn't worth stealing.
+
+    // Exercise 11.2: Camping knapsack (capacity 6 lb)
+    // Suppose you’re going camping. You have a knapsack that will hold
+    // 6 lb, and you can take the following items. Each has a value, and
+    // the higher the value, the more important the item is:
+    /// | Item   | 1 lb    | 2 lb    | 3 lb    | 4 lb      | 5 lb      | 6 lb        |
+    /// |--------|---------|---------|---------|-----------|-----------|-------------|
+    /// | Water  | 0       | 0       | 10 (W)  | 10 (W)    | 10 (W)    | 10 (W)      |
+    /// | Book   | 3 (B)   | 3 (B)   | 10 (W)  | 13 (W+B)  | 13 (W+B)  | 13 (W+B)    |
+    /// | Food   | 3 (B)   | 9 (F)   | 12 (F+B)| 13 (W+B)  | 19 (W+F)  | 22 (W+F+B)  |
+    /// | Jacket | 3 (B)   | 9 (F)   | 12 (F+B)| 14 (F+J)  | 19 (W+F)  | 22 (W+F+B)  |
+    /// | Camera | 6 (C)   | 9 (F)   | 15 (C+F)| 18 (C+F+B)| 20 (C+F+J)| 25 (C+F+W)
+    /// |
+    ///
+    /// Answer: take Water, Food, Camera = 25 value, 6 lb.
+
+    // Exercise: 11.3: Draw and fill in the grid to calculate the longest common
+    // substring between blue and clues.
+
+    /// Exercise: Longest common substring of "blue" and "clues"
+    ///
+    /// DP grid (rows = letters of "blue", columns = letters of "clues"):
+    ///
+    /// |   | C | L | U | E | S |
+    /// |---|---|---|---|---|---|
+    /// | B |   |   |   |   |   |
+    /// | L |   |   |   |   |   |
+    /// | U |   |   |   |   |   |
+    /// | E |   |   |   |   | |
+    ///
+    /// Rule:
+    /// if letters match -> cell = (top-left diagonal cell) + 1
+    /// if letters differ -> cell = 0
+    ///
+    /// Answer: "lue" (length 3). Found by reading the diagonal run 1 -> 2 -> 3
+    /// ending at the largest cell (E row, E column).
+
 }
