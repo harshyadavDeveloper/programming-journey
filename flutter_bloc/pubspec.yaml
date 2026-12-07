@@ -27,6 +27,7 @@ dependencies:
   flutter_secure_storage: ^11.2.0
   freezed: ^4.0.3
   google_fonts: ^9.0.0
+  cupertino_ui: ^1.1.7
 
 dev_dependencies:
   flutter_test:

@@ -1,5 +1,5 @@
-import 'package:flutter_blocs/config/routes.dart';
-import 'package:flutter_blocs/config/routes_name.dart';
+import 'package:flutter_blocs/config/routes/routes.dart';
+import 'package:flutter_blocs/config/routes/routes_name.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_blocs/apps/bloc/Image_picker/image_picker_bloc.dart';

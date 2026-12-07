@@ -1,4 +1,4 @@
-import 'package:flutter_blocs/config/routes_name.dart';
+import 'package:flutter_blocs/config/routes/routes_name.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SplashScreen extends StatefulWidget {
