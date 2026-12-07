@@ -1,7 +1,6 @@
+import 'package:flutter_blocs/apps/cubit/switch_cubit.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_blocs/apps/bloc/switch/switch_bloc.dart';
-import 'package:flutter_blocs/apps/bloc/switch/switch_events.dart';
 import 'package:flutter_blocs/apps/bloc/switch/switch_state.dart';
 
 class SwitchExample extends StatefulWidget {
@@ -27,7 +26,7 @@ class _SwitchExampleState extends State<SwitchExample> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 const Text('Notification'),
-                BlocBuilder<SwitchBloc, SwitchState>(
+                BlocBuilder<SwitchCubit, SwitchState>(
                   buildWhen: (previous, current) =>
                       previous.switchValue != current.switchValue,
                   builder: (context, state) {
@@ -35,7 +34,7 @@ class _SwitchExampleState extends State<SwitchExample> {
                     return Switch(
                       value: state.switchValue,
                       onChanged: (newValue) {
-                        context.read<SwitchBloc>().add(SwitchNotification());
+                        context.read<SwitchCubit>().toggleNotification();
                       },
                     );
                   },
@@ -43,7 +42,7 @@ class _SwitchExampleState extends State<SwitchExample> {
               ],
             ),
             const SizedBox(height: 30),
-            BlocBuilder<SwitchBloc, SwitchState>(
+            BlocBuilder<SwitchCubit, SwitchState>(
               builder: (context, state) {
                 return Container(
                   height: 200,
@@ -52,7 +51,7 @@ class _SwitchExampleState extends State<SwitchExample> {
               },
             ),
             const SizedBox(height: 30),
-            BlocBuilder<SwitchBloc, SwitchState>(
+            BlocBuilder<SwitchCubit, SwitchState>(
               buildWhen: (previous, current) =>
                   previous.slider != current.slider,
               builder: (context, state) {
@@ -61,7 +60,7 @@ class _SwitchExampleState extends State<SwitchExample> {
                 return Slider(
                   value: state.slider,
                   onChanged: (value) {
-                    context.read<SwitchBloc>().add(SliderEvent(slider: value));
+                    context.read<SwitchCubit>().slider(value);
                   },
                 );
               },

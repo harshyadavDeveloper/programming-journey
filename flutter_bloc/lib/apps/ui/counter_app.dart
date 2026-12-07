@@ -1,7 +1,6 @@
+import 'package:flutter_blocs/apps/cubit/counter_cubit.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_blocs/apps/bloc/counter/counter_bloc.dart';
-import 'package:flutter_blocs/apps/bloc/counter/counter_events.dart';
 import 'package:flutter_blocs/apps/bloc/counter/counter_state.dart';
 
 class CounterApp extends StatelessWidget {
@@ -16,7 +15,9 @@ class CounterApp extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          BlocBuilder<CounterBloc, CounterState>(
+          BlocBuilder<CounterCubit, CounterState>(
+            buildWhen: (previous, current) =>
+                previous.counter != current.counter,
             builder: (context, state) {
               print('builder bloc');
               return Center(
@@ -35,7 +36,7 @@ class CounterApp extends StatelessWidget {
               ElevatedButton(
                 onPressed: () {
                   print('build decrement');
-                  context.read<CounterBloc>().add(DecrementCounterEvent());
+                  context.read<CounterCubit>().decrement();
                 },
                 child: Text('Decrement'),
               ),
@@ -43,7 +44,7 @@ class CounterApp extends StatelessWidget {
               ElevatedButton(
                 onPressed: () {
                   print('build increment');
-                  context.read<CounterBloc>().add(IncrementCounterEvent());
+                  context.read<CounterCubit>().increment();
                 },
                 child: Text('Increment'),
               ),

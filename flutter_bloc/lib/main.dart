@@ -1,5 +1,6 @@
-import 'package:flutter_blocs/config/routes/routes.dart';
-import 'package:flutter_blocs/config/routes/routes_name.dart';
+import 'package:flutter_blocs/apps/cubit/counter_cubit.dart';
+import 'package:flutter_blocs/apps/cubit/switch_cubit.dart';
+import 'package:flutter_blocs/apps/ui/switch_example.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_blocs/apps/bloc/Image_picker/image_picker_bloc.dart';
@@ -26,13 +27,17 @@ class MyApp extends StatelessWidget {
         BlocProvider(create: (_) => ImagePickerBloc(ImagePickerUtils())),
         BlocProvider(create: (_) => FavouriteAppBloc(FavouriteRepository())),
         BlocProvider(create: (_) => PostBloc(PostRepository())),
+        BlocProvider(create: (_) => CounterCubit()),
+        BlocProvider(create: (_) => SwitchCubit()),
       ],
       child: MaterialApp(
         title: 'Flutter Demo',
         themeMode: ThemeMode.light,
         theme: ThemeData(brightness: Brightness.dark, useMaterial3: true),
-        initialRoute: RoutesName.splashScreen,
-        onGenerateRoute: Routes.generateRoute,
+        // initialRoute: RoutesName.splashScreen,
+        // onGenerateRoute: Routes.generateRoute,
+
+        home: const SwitchExample(),
       ),
     );
   }
