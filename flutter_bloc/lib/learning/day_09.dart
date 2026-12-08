@@ -146,7 +146,7 @@ an extra flag to clear a nullable field.
 Now think about:
   final e = a.copyWith(name: null);
 */
-void q3(){
+void q3() {
   final a = PersonModel(name: 'Sam');
   final e = a.copyWith(name: null);
   print(e.name);

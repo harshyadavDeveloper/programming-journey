@@ -144,6 +144,19 @@ Questions:
 - Which of these two mistakes is found earlier, and why?
 
 Your answer:
+I would modify three files.
+
+First, I would add the new route name to the RoutesName class. Second, I would export ProfileScreen through the barrel file so that routes.dart can access it. Finally, 
+I would add a corresponding case in generateRoute that returns a MaterialPageRoute for ProfileScreen.
+
+If I forget the switch case, the application won't crash in our current implementation because the default case returns a fallback screen. The user will see that fallback 
+screen when navigating to the missing route.
+
+However, if I forget the barrel export, routes.dart won't be able to resolve ProfileScreen. This produces an analyzer or compilation error because the class isn't available 
+through the imported library.
+
+Therefore, forgetting the barrel export is detected earlier through static analysis, whereas forgetting the switch case is generally discovered at runtime when that route 
+is requested.
 
 */
 
