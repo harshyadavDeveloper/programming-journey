@@ -451,13 +451,13 @@ class Main {
     // Suppose you’re going camping. You have a knapsack that will hold
     // 6 lb, and you can take the following items. Each has a value, and
     // the higher the value, the more important the item is:
-    /// | Item   | 1 lb    | 2 lb    | 3 lb    | 4 lb      | 5 lb      | 6 lb        |
+    /// | Item | 1 lb | 2 lb | 3 lb | 4 lb | 5 lb | 6 lb |
     /// |--------|---------|---------|---------|-----------|-----------|-------------|
-    /// | Water  | 0       | 0       | 10 (W)  | 10 (W)    | 10 (W)    | 10 (W)      |
-    /// | Book   | 3 (B)   | 3 (B)   | 10 (W)  | 13 (W+B)  | 13 (W+B)  | 13 (W+B)    |
-    /// | Food   | 3 (B)   | 9 (F)   | 12 (F+B)| 13 (W+B)  | 19 (W+F)  | 22 (W+F+B)  |
-    /// | Jacket | 3 (B)   | 9 (F)   | 12 (F+B)| 14 (F+J)  | 19 (W+F)  | 22 (W+F+B)  |
-    /// | Camera | 6 (C)   | 9 (F)   | 15 (C+F)| 18 (C+F+B)| 20 (C+F+J)| 25 (C+F+W)
+    /// | Water | 0 | 0 | 10 (W) | 10 (W) | 10 (W) | 10 (W) |
+    /// | Book | 3 (B) | 3 (B) | 10 (W) | 13 (W+B) | 13 (W+B) | 13 (W+B) |
+    /// | Food | 3 (B) | 9 (F) | 12 (F+B)| 13 (W+B) | 19 (W+F) | 22 (W+F+B) |
+    /// | Jacket | 3 (B) | 9 (F) | 12 (F+B)| 14 (F+J) | 19 (W+F) | 22 (W+F+B) |
+    /// | Camera | 6 (C) | 9 (F) | 15 (C+F)| 18 (C+F+B)| 20 (C+F+J)| 25 (C+F+W)
     /// |
     ///
     /// Answer: take Water, Food, Camera = 25 value, 6 lb.
@@ -469,12 +469,12 @@ class Main {
     ///
     /// DP grid (rows = letters of "blue", columns = letters of "clues"):
     ///
-    /// |   | C | L | U | E | S |
+    /// | | C | L | U | E | S |
     /// |---|---|---|---|---|---|
-    /// | B |   |   |   |   |   |
-    /// | L |   |   |   |   |   |
-    /// | U |   |   |   |   |   |
-    /// | E |   |   |   |   | |
+    /// | B | | | | | |
+    /// | L | | | | | |
+    /// | U | | | | | |
+    /// | E | | | | | |
     ///
     /// Rule:
     /// if letters match -> cell = (top-left diagonal cell) + 1
@@ -483,4 +483,35 @@ class Main {
     /// Answer: "lue" (length 3). Found by reading the diagonal run 1 -> 2 -> 3
     /// ending at the largest cell (E row, E column).
 
+    // Chapter 12: K Nearest Neighbour
+    // 12.1 In the Netflix example, you calculated the distance between two
+    // different users using the distance formula. But not all users rate
+    // movies the same way. Suppose you have two users, Yogi and Pinky,
+    // who have the same taste in movies. But Yogi rates any movie he
+    // likes as a 5, whereas Pinky is choosier and reserves the 5s for
+    // only the best. They’re well matched, but according to the distance
+    // algorithm, they aren’t neighbors. How would you take their
+    // different rating strategies into account?
+    // answer: normalize the ratings. Scale or mean-center each user's ratings
+    /// by their own average, so both are compared on the same scale.
+    /// (Cosine similarity is another option: it compares the pattern of
+    /// ratings instead of their absolute size.)
+
+    // 12.2 Suppose Netflix nominates a group of “influencers.” For example,
+    // Quentin Tarantino and Wes Anderson are influencers on Netflix,
+    // so their ratings count for more than a normal user’s. How would
+    // you change the recommendations system so it’s biased toward the
+    // ratings of influencers?
+    // answer: use a weighted average of the neighbors' ratings, giving
+    /// influencers a higher weight than normal users.
+    /// prediction = sum(weight * rating) / sum(weight)
+    /// e.g. ratings 5 (w=1), 2 (w=1), 4 (w=3) -> 19 / 5 = 3.8
+
+    // 12.3 Netflix has millions of users. The earlier example looked at the five
+    // closest neighbors for building the recommendations system. Is
+    // this too low? Too high?
+    // answer?: too low. With so few neighbors, a few unusual users can skew
+    /// the recommendation. Rule of thumb: K = sqrt(N), where N is the number
+    /// of users. For 1,000,000 users, K = 1,000.
+    /// (Too high is also bad: far-away, dissimilar users dilute the result.
 }

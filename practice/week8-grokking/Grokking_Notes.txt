@@ -818,3 +818,81 @@ Each of these builds a grid of sub-problems (smaller prefixes of the two
 inputs) and saves the answers. I wasn't just solving a grid puzzle in
 isolation: this is the same technique behind tools I already use.
 ==================================================
+
+==================================================
+DAY 12 | DATE: __/__/2026 | CHAPTER 12: K-Nearest Neighbours
+==================================================
+
+IN MY OWN WORDS
+KNN predicts something about a new item by looking at the K items
+closest to it. It's used for two jobs:
+- Classification: sorting an item into a group.
+- Regression: predicting a number.
+
+Feature extraction means turning an item (a fruit, a user) into a list
+of numbers, called features, so it can be compared. Once every item is
+a point, "close" means similar. Distance is calculated with the
+distance formula (Pythagorean). Picking GOOD features is the most
+important part. Bad features give bad neighbours.
+
+Cosine similarity is another way to measure similarity. Instead of the
+distance between two points, it compares the ANGLE between two rating
+lists. It looks at the pattern of ratings, not how big the numbers are.
+Example: Yogi rates [5,5,5,1] and Pinky rates [3,3,3,1]. Distance =
+3.46, which looks far apart. Cosine similarity is about 0.997, which
+says they have almost the same taste. Cosine fixes the "different
+rating habits" problem from exercise 12.1.
+
+THE BOOK'S EXAMPLES
+Orange or grapefruit (classification): a new fruit shows up and I
+want to know what it is. I describe each fruit by size and colour, find
+the K fruits most like it, and see which group most of them belong to.
+If 3 of the 4 nearest are oranges, it's most likely an orange. The
+answer is a CATEGORY.
+
+Netflix recommendations (feature extraction): each user becomes a list
+of numbers, their ratings for different kinds of movies. Users with
+close lists have similar taste, so I can recommend what they liked.
+
+Priyanka's rating (regression): I want to know how many stars Priyanka
+will give a movie she hasn't seen. I find the users most similar to
+her, take the ratings they gave that movie, and average them. The
+answer is a NUMBER, not a category.
+
+EXERCISES
+12.1 Yogi and Pinky: normalise their ratings (scale or mean-centre each
+     by their own average) so both use the same scale. Cosine
+     similarity is another option.
+12.2 Influencers: use a weighted average, with a higher weight for
+     influencers. prediction = sum(weight x rating) / sum(weight).
+     Example: 5(w=1), 2(w=1), 4(w=3) -> 19 / 5 = 3.8.
+12.3 Too few neighbours (K=5 for millions of users): a few odd users
+     can skew the result. Rule of thumb K = sqrt(N). For N = 1,000,000,
+     K = 1,000. Too high is bad too, because far-away users dilute the
+     answer.
+
+REAL USES
+- Movie and product recommendations.
+- OCR (reading text from images): compare the features of a new
+  character with known characters.
+- Text and image recognition.
+- (Add stock prediction only after checking what the book says.)
+
+BIG O
+(Check the book. Plain version: for each prediction, compute the
+distance to all N items, so roughly N x number of features.)
+
+WHAT I USED TO THINK
+I thought "most ML is KNN". It's one simple algorithm, and the book
+uses it as a first example. KNN also doesn't train; it stores the data
+and compares at prediction time.
+
+CONNECTS TO
+Chapter 5: a user as a HashMap of ratings.
+Chapter 10: greedy picks neighbours by closeness too, but KNN averages
+or votes instead.
+Week 3: distance and comparison loops (sorting by distance to find
+the K nearest).
+
+STILL CONFUSING
+==================================================
