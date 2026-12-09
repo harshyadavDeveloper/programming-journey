@@ -1,5 +1,6 @@
 import 'package:flutter_blocs/apps/cubit/counter_cubit.dart';
 import 'package:flutter_blocs/apps/cubit/switch_cubit.dart';
+import 'package:flutter_blocs/apps/ui/login_screen.dart';
 import 'package:flutter_blocs/apps/ui/switch_example.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -37,7 +38,7 @@ class MyApp extends StatelessWidget {
         // initialRoute: RoutesName.splashScreen,
         // onGenerateRoute: Routes.generateRoute,
 
-        home: const SwitchExample(),
+        home: const LoginScreen(),
       ),
     );
   }

@@ -77,10 +77,29 @@ class _LoginScreenState extends State<LoginScreen> {
                 },
               ),
               const SizedBox(height: 50),
-              BlocListener<LoginBloc, LoginBlocState>(
+              BlocConsumer<LoginBloc, LoginBlocState>(
+                buildWhen: (prev, curr) => prev.loginStatus != curr.loginStatus,
+                builder: (context, state) {
+                  print('build');
+                  switch (state.loginStatus) {
+                    case LoginState.loading:
+                      return CircularProgressIndicator();
+                    case LoginState.error:
+                      return Text(state.message);
+                    case LoginState.initial:
+                    case LoginState.success:
+                      return ElevatedButton(
+                        onPressed: () {
+                          context.read<LoginBloc>().add(SubmitForm());
+                        },
+                        child: const Text('Login'),
+                      );
+                  }
+                },
                 listenWhen: (prev, curr) =>
                     prev.loginStatus != curr.loginStatus,
                 listener: (context, state) {
+                  print('listner');
                   if (state.loginStatus == LoginState.error) {
                     ScaffoldMessenger.of(context)
                       ..hideCurrentSnackBar()
@@ -101,17 +120,6 @@ class _LoginScreenState extends State<LoginScreen> {
                       ..showSnackBar(SnackBar(content: Text('Login Successs')));
                   }
                 },
-                child: BlocBuilder<LoginBloc, LoginBlocState>(
-                  buildWhen: (prev, curr) => false,
-                  builder: (context, state) {
-                    return ElevatedButton(
-                      onPressed: () {
-                        context.read<LoginBloc>().add(SubmitForm());
-                      },
-                      child: const Text('Login'),
-                    );
-                  },
-                ),
               ),
             ],
           ),
