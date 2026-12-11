@@ -44,6 +44,25 @@ b) Interviewer: "If Flutter recreates widgets on every build, isn't
    that slow?" Answer in 60 seconds.
 
 Your answer:
+- Flutter has three trees, and each one has a different job. The Widget tree is an immutable description of the UI. It holds only configuration, meaning final fields, 
+it lives for a very short time because it's recreated on every build, and it's very cheap to create. The Element tree is the live instance of a widget at a specific 
+position. It holds the current widget, the State object, the BuildContext, and links to its parent and children. Elements are long-lived and reused across rebuilds, 
+and they cost low to moderate. The RenderObject tree does the real work of layout, painting, and hit testing. It holds size, position, constraints, and paint logic. 
+RenderObjects are long-lived and updated in place rather than recreated, and they're the expensive part. So the cheap layer, widgets, changes constantly, while the 
+expensive layers, elements and render objects, are reused wherever possible.
+
+- Widget = a blueprint page (paper, reprinted any time).
+- Element = the site manager for one plot: holds the current blueprint and keeps a notebook (the `State`).
+- RenderObject = the actual building (expensive, adjusted instead of demolished).
+- New blueprint, same kind of building: adjust it, keep the notebook. Different kind: demolish, build new, notebook thrown away.
+- Key = the flat number on each plan. Without it, managers are matched to plans by position, so when flat 1 is removed, manager 1's notes about tenant 1 get attached 
+to flat 2.
+
+- No, because widgets are not the expensive part. A widget is a tiny immutable object holding configuration, so creating thousands of them is cheap. The costly work, 
+layout and painting, is done by RenderObjects, and those are not recreated. When a rebuild happens, Flutter walks the Element tree and compares each new widget to 
+the old one using canUpdate, which checks the runtime type and key. If they match, the Element is reused and the RenderObject is only updated if its properties changed. 
+So the cheap layer is rebuilt constantly, and the expensive layer is only touched when needed. We can reduce the work further with const widgets, which Flutter can 
+skip entirely, and by keeping setState scoped to small subtrees.
 
 
 ========================================================
@@ -77,6 +96,22 @@ d) Which widgets in this code create a RenderObject, and which
    only compose other widgets?
 
 Your answer:
+a: StatelessElement (Greeting)
+ └─ SingleChildRenderObjectElement (Padding)
+     └─ MultiChildRenderObjectElement (Column)
+         ├─ StatelessElement (Text)
+         │   └─ MultiChildRenderObjectElement (RichText)
+         └─ SingleChildRenderObjectElement (SizedBox)
+b: RenderPadding
+ └─ RenderFlex
+     ├─ RenderParagraph
+     └─ RenderConstrainedBox
+
+- Greeting (StatelessElement) and Text (StatelessElement). They only compose other widgets, so they have nothing to lay out or paint. They still need Elements 
+because every widget in the tree gets one.
+
+- Create one: Padding, Column, SizedBox, and RichText (inside Text).
+Only compose: Greeting and Text
 
 
 ========================================================
@@ -96,6 +131,10 @@ c) Why does a RenderObject property setter (like padding) compare
    the old and new value before doing anything?
 
 Your answer:
+
+static bool canUpdate(Widget oldWidget, Widget newWidget){
+  return oldWidget.runtimeType == newWidget.runtimeType && oldWidget.key && newWidget.key;
+}
 
 
 ========================================================
