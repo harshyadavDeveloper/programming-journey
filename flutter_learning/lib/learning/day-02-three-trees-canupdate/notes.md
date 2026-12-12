@@ -1,89 +1,86 @@
-# Day 2: The three trees and canUpdate
+# Day 2: How Flutter updates the UI (three trees, State, keys, BuildContext)
 
 ## 60-second recap
 
-Flutter is declarative: you describe the UI for the current data, and the framework works out what changed. It keeps three trees. **Widgets** are immutable, cheap descriptions recreated on every build. **Elements** are the long-lived instances: each holds its widget, parent, and (for stateful widgets) the `State`, and manages mount, update, and unmount. **RenderObjects** are long-lived and expensive: they do layout and paint. On the first build each widget is inflated into an Element, and render widgets also create a RenderObject. On a rebuild, `updateChild` decides per child whether to remove it, keep it as is (identical instance), update it (`canUpdate` is true: same `runtimeType` and same `key`), or replace it with a new Element. State survives because it lives in the Element, and the Element is reused. Keys change the matching from position and type to identity, which matters for stateful children whose order or membership changes. `BuildContext` is the Element, and `of(context)` searches upward from that position.
+Flutter doesn't edit the old UI. On every change you describe the whole UI again, and Flutter finds what's different. Three core trees make that cheap. **Widgets** are immutable descriptions, recreated on every build. **Elements** are the long-lived instances: each remembers its widget, parent, and (for stateful widgets) the State, and on every rebuild compares the new widget with the old one by **type and key** (`canUpdate`). Same means reuse (State kept, render object updated only if a property changed), different means replace (State disposed). **RenderObjects** do the expensive work (layout, painting, hit testing) and are adjusted, not rebuilt. Keys change the matching from position and type to identity, which matters for stateful items in lists that reorder or delete. `BuildContext` is the Element, and `of(context)` lookups go upward from it.
 
-## The analogy (house, extended)
+## Your analogy (restaurant)
 
-- **Widget** = a blueprint page (paper, reprinted any time).
-- **Element** = the site manager for one plot: holds the current blueprint and keeps a **notebook** (the `State`).
-- **RenderObject** = the actual building (expensive, adjusted instead of demolished).
-- New blueprint, same kind of building: adjust it, keep the notebook. Different kind: demolish, build new, notebook thrown away.
-- **Key** = the flat number on each plan. Without it, managers are matched to plans by position, so when flat 1 is removed, manager 1's notes about tenant 1 get attached to flat 2.
+- Widget = the order slip (paper, cheap, thrown away).
+- Element = the head waiter for the table: compares each new slip with the old one, passes on only what changed, keeps a notebook (State).
+- RenderObject = the kitchen (expensive, never rebuilt for each order, only told what to adjust).
+- Key = the table number, so notebooks follow the table when tables are shuffled.
 
 ## Quick revision
 
-| Concept              | One line                                                                                                                                                 | Why it matters                                             |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| Widget               | Immutable description (final fields + optional key), recreated every build                                                                               | Cheap to recreate, safe to share (`const`)                 |
-| Why immutable        | To compare old and new, they must be different objects                                                                                                   | A mutated-in-place widget leaves nothing to diff           |
-| Element              | Long-lived instance: holds widget, parent, depth, slot, State, inherited map                                                                             | The glue and the lifecycle owner                           |
-| RenderObject         | Long-lived, expensive: layout and paint                                                                                                                  | Only touched when a property really changed                |
-| Why three trees      | Describing is cheap, comparing is cheap, expensive work happens only on real change                                                                      | The core of "how Flutter works internally"                 |
-| Tree shapes differ   | Composing widgets (Stateless/Stateful, Container, Text) have Elements but no RenderObject                                                                | The RenderObject tree is smaller                           |
-| `canUpdate`          | Same `runtimeType` AND same `key`                                                                                                                        | Decides reuse vs replace                                   |
-| Reuse per Element    | Stateless: new widget + `build()`. Stateful: new widget, `state.widget` updated, `didUpdateWidget`, `build()`. RenderObjectElement: `updateRenderObject` | Explains why `widget` in State is always the latest        |
-| RenderObject setters | Compare old and new value; do nothing if equal, else `markNeedsLayout`                                                                                   | Why rebuilding widgets is cheap                            |
-| State survival       | Created once by the StatefulElement; Element reused, so State kept                                                                                       | Classic interview question                                 |
-| State lost           | Type changes at that position, key changes, or widget removed                                                                                            | Know all three                                             |
-| Keys                 | Match by identity instead of position and type                                                                                                           | Needed for stateful children when order/membership changes |
-| BuildContext         | It is the Element; `of(context)` searches upward from it                                                                                                 | Explains the `Scaffold.of` bug                             |
+| Concept               | One line                                                | Why it matters                                      |
+| --------------------- | ------------------------------------------------------- | --------------------------------------------------- |
+| Widget                | Immutable description, recreated every build            | Cheap, safe to share (`const`)                      |
+| Element               | Live instance: holds widget, parent, State              | Does the diffing and owns the lifecycle             |
+| RenderObject          | Layout, painting, hit testing                           | Expensive, so it's reused                           |
+| Why three             | Each changes at a different speed                       | Cheap description, stable manager, expensive worker |
+| `canUpdate`           | Same `runtimeType` AND same `key`                       | Decides reuse vs replace                            |
+| State survival        | State lives in the element, the element is reused       | `didUpdateWidget` runs, `initState` doesn't         |
+| State lost            | Type changes, key changes, or widget removed            | Know all three                                      |
+| Keys                  | Match by identity instead of position and type          | Needed for stateful items in changing lists         |
+| `BuildContext`        | It is the Element; lookups go upward                    | Explains the `Scaffold.of` bug                      |
+| Context after `await` | Widget may be gone; check `mounted` / `context.mounted` | Common real-world crash                             |
+| Lookup speed          | Each element keeps a map of inherited widgets above it  | `of(context)` is not a tree walk                    |
 
-## The four outcomes of updateChild
+## Keys
 
-1. New widget is null: remove the old child.
-2. New widget is the exact same instance: keep the child as is (why `const` helps, Day 3).
-3. `canUpdate` is true: reuse the Element and update it with the new widget.
-4. Otherwise: discard the old Element and inflate the new widget into a new Element.
+| Key              | What it's for                                               |
+| ---------------- | ----------------------------------------------------------- |
+| `ValueKey`       | Match by a value, like an id (most common)                  |
+| `ObjectKey`      | Match by an object's identity                               |
+| `UniqueKey`      | Always new, forces a fresh state                            |
+| `GlobalKey`      | Reach a widget's state from anywhere (heavy, use sparingly) |
+| `PageStorageKey` | Remember scroll position                                    |
 
-```dart
-static bool canUpdate(Widget oldWidget, Widget newWidget) {
-  return oldWidget.runtimeType == newWidget.runtimeType
-      && oldWidget.key == newWidget.key;
-}
-```
+Mistakes to avoid: using the list **index** as the key, and creating a `UniqueKey()` inside `build`.
 
-## State survival, step by step
+## Traps and corrections
 
-1. `StatefulWidget.createElement()` makes a `StatefulElement`.
-2. Its constructor calls `createState()` once and stores the State.
-3. Each rebuild, the parent creates a new widget object.
-4. `canUpdate` is true, so the Element (and its State) is reused.
-5. The Element points `state.widget` at the new widget and calls `didUpdateWidget`.
+- **There are more than three trees.** The widget, element, and render trees are the three your code drives, but Flutter also has a **layer tree** (compositing) and a **semantics tree** (accessibility). Don't claim "no more trees exist."
+- Lead each answer with the answer in its first sentence. Interviewers decide quickly whether you know it.
+- Context after `await`: finish with the exact check, `if (!mounted) return;` in a State, or `context.mounted` anywhere. You can also grab the `Navigator` or `ScaffoldMessenger` before the `await`.
+- Optional nuance: `context.read` doesn't register a dependency, while `context.watch` does (provider). Newer Flutter also has `MediaQuery.sizeOf(context)`, which rebuilds only when the size changes.
+- Written answers are longer than spoken ones. Practice the short versions below out loud.
 
-## The list bug, traced
+## Experiment to run
 
-Old rows `[R1, R2 (ticked), R3]`, new list `[R2, R3]`.
+Run the swap demo from `task.dart` and write down the **actual** output for each case: no keys (expect B: 3), with ValueKeys (expect B: 0), and a `SizedBox` in the else-branch (expect A: 0 on return). If a result differs from what you predicted, find out why before moving on.
 
-- **No keys:** matched from the top by position and type. R1's State now gets R2's data, R2's (ticked) State gets R3's data, the third Element is dropped. The tick shows on R3.
-- **ValueKey(id):** the top scan stops (key 1 ≠ key 2), so matching is by key. R2's Element keeps R2, R3's keeps R3, only R1's Element is removed. The tick stays on R2.
-- Keys aren't needed for stateless children or lists that never reorder or remove items.
+## Interview Q&A (say each in about 60 to 90 seconds)
 
-## Traps and corrections (from your rough recall)
+**Q1. The three trees.** Flutter keeps three core trees. The widget tree is an immutable, cheap description of the UI, recreated on every build. The element tree holds the live instance of each widget. It's long-lived, remembers the widget, parent, and State, and on every rebuild compares the new widget with the old using type and key to decide whether to reuse or replace. The render object tree does the expensive work, layout, painting, and hit testing, and is updated rather than rebuilt. Three, because each changes at a different speed: descriptions change constantly, expensive objects shouldn't. (There's also a layer tree and a semantics tree, but those three are what your code drives.)
 
-- Say what `canUpdate` checks: **`runtimeType` and `key`**. Your recall named the function but not its rule.
-- Keys do not make widgets "unique" everywhere. A key is unique among siblings (a `GlobalKey` is unique app-wide), and its job is to make matching use identity instead of position and type.
-- "The Element connects the widget to the UI" is vague. Better: it is the persistent instance and the glue between widget and RenderObject, and it owns the lifecycle (mount, update, unmount), the State, and parent links.
-- Not every Element has a RenderObject. Only render widgets create one, so the RenderObject tree is smaller.
-- `of(context)` searches **upward** from the context's own position, so a context from the widget that creates a `Scaffold` can't find that Scaffold. Fix with a `Builder` or a separate widget.
-- Your recall skipped "same instance: keep as is" and _why_ a list without keys misplaces State. Both are likely cross-questions.
+**Q2. When is an element reused?** Flutter checks `canUpdate`: same `runtimeType` and same `key`. If both match, the element is reused and updated with the new widget, the State is kept, and the render object is only updated if a property changed. Otherwise the old element is discarded and a new one created. Keys change this matching from position and type to identity.
 
-## Experiments to run
+**Q3. Why does State survive?** State lives in the `StatefulElement`, not the widget. On rebuild a new widget is created, `canUpdate` passes, and the element is reused: its State gets the new widget, `didUpdateWidget` runs, and `build` runs again on the same State. `initState` isn't called again. If the type or key changes, or the widget is removed, the element is replaced and the State is disposed.
 
-1. Run the `Greeting` code with `debugDumpApp()` and `debugDumpRenderTree()` and compare with your Q2 trees.
-2. Run the swap demo in Q6 with and without keys, then with a `SizedBox` in the else-branch.
+**Q4. The list bug.** The rows are stateful with no keys, so Flutter matches by position and type. The checked flag lives in each row's State, owned by the element at that position. When the first item is deleted, the first element is reused for the second item's data and keeps its State, and the last element is removed. The State doesn't move with the data, so the check lands on the wrong row. The fix is a stable unique key like `ValueKey(item.id)`, not the index.
 
-## Interview Q&A
+**Q5. Toggling two counters.** It shows `B: 3`. Same type, same position, null keys, so `canUpdate` is true: the element and State are reused. The label comes from the widget, so it changes, and the count comes from State, so it stays. With ValueKeys it shows `B: 0` because the keys differ. With a `SizedBox` in the other branch, it resets to `A: 0` when it comes back.
 
-(Added after you answer Q1 to Q7 in `task.dart`.)
+**Q6. The Scaffold.of bug.** `Scaffold.of` searches upward from the context. The context in a `build` belongs to the widget being built, which sits above the Scaffold it returns, so no ancestor Scaffold is found and it throws. Fix it with a `Builder`, or move the button into its own widget so its context is below the Scaffold.
+
+**Q7. What is BuildContext?** A handle to a widget's location in the tree. The object is the Element. Lookups like `Theme.of`, `MediaQuery.of`, and `Navigator.of` start there and go upward through ancestors, and reading an inherited widget registers the element as a dependent so it rebuilds when the data changes.
+
+**Q8. Can you avoid context?** Yes, with a `GlobalKey` (like `navigatorKey`) or a service locator like GetIt. You give up scoping and automatic rebuilds. Use globals for app-wide singletons and context for scoped, reactive state.
+
+**Q9. Context after an await.** After an `await` the widget may be gone, so its context belongs to an unmounted element, and using it throws ("looking up a deactivated widget's ancestor is unsafe"). Check `mounted` (or `context.mounted`) before using it, or grab the navigator or messenger before the `await`.
+
+**Q10. How does the lookup work?** It's built on `InheritedWidget`. Each element keeps a map of the inherited widgets above it, keyed by type, so the lookup is constant time, not a tree walk. `of(context)` uses `dependOnInheritedWidgetOfExactType`, which registers the element. When the inherited widget updates and `updateShouldNotify` returns true, only the dependents rebuild.
 
 ## Recall plan (out loud, cover the page)
 
 Tomorrow, in 3 days, in a week:
 
 1. Widget vs Element vs RenderObject: what, lifetime, cost?
-2. What are the four outcomes of `updateChild`?
-3. Why does State survive a rebuild, and when is it lost?
+2. What does Flutter check to reuse an element?
+3. Why does State survive, and when is it lost?
 4. Why does a list without keys misplace State?
-5. Why can't `Scaffold.of(context)` find a Scaffold created in the same build method?
+5. Why does `Scaffold.of(context)` fail in the same build?
+6. Why is using context after an `await` a bug, and what is the fix?
+7. (Day 1) Why does Flutter draw its own pixels, and what are the three layers?
