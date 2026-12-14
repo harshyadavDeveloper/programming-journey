@@ -38,7 +38,7 @@ class MyApp extends StatelessWidget {
         // initialRoute: RoutesName.splashScreen,
         // onGenerateRoute: Routes.generateRoute,
 
-        home: const LoginScreen(),
+        home: const SwitchExample(),
       ),
     );
   }

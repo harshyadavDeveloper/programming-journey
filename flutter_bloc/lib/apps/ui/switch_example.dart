@@ -13,6 +13,7 @@ class SwitchExample extends StatefulWidget {
 class _SwitchExampleState extends State<SwitchExample> {
   @override
   Widget build(BuildContext context) {
+    print('screen build');
     return Scaffold(
       appBar: AppBar(title: Text("Switch App(Multiple State)")),
       body: Padding(
