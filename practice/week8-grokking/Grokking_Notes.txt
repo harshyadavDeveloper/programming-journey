@@ -896,3 +896,106 @@ the K nearest).
 
 STILL CONFUSING
 ==================================================
+
+==================================================
+DAY 13 | DATE: __/__/2026 | CHAPTER 13: Where to Next
+(1) Linear Regression
+==================================================
+
+IN MY OWN WORDS
+Linear regression fits a straight line through known data points and
+uses that line to predict a number for something new. Because it
+predicts a number, it's a regression problem. The line is price = m x
+size + b: m is how much the price rises per extra square foot, and b
+is where the line starts.
+
+EXAMPLE (the book's house price)
+I want to sell my 3000 sq ft house. Nearby sales: 1000 sq ft for $200k,
+2000 for $250k, 4000 for $300k. I plot price against size and draw a
+line that fits through them as closely as possible. Where the line
+meets 3000 sq ft is the starting price for my house.
+The points don't lie exactly on one line (the slope changes between
+the houses), so I'm looking for the BEST-FIT line, not a perfect one.
+Best-fit gives about $271k.
+
+HOW IT DIFFERS FROM KNN
+KNN would average the nearest houses (about $275k) and must keep all
+the data. Linear regression boils the data down into one line, then
+predicts from the line.
+
+REAL USES
+- Predicting house prices from size.
+- Forecasting sales from past months.
+- it is used in statictics 
+
+WHEN IT FAILS
+It assumes the relationship is roughly a straight line. If the real
+pattern curves, a straight line gives poor predictions.
+
+STILL CONFUSING
+(how does the computer actually choose the "best" line? Write what
+the book says, or mark it as something to look up.)
+==================================================
+
+==================================================
+DAY 14 | DATE: __/__/2026 | CHAPTER 13: Where to Next
+(2) Inverted Index
+==================================================
+
+IN MY OWN WORDS
+An inverted index is a hash table that maps each WORD to the pages it
+appears on. A normal listing goes page -> words. The inverted index
+flips it: word -> pages. So a search is one lookup, not a scan of
+every page.
+
+WHY IT IS CALLED "INVERTED"
+Normally, a page points to the words it contains:
+    A -> hi, there
+    B -> hi, adit
+    C -> there, we, go
+The inverted index flips this around, so each WORD points to the pages
+it appears in:
+    hi    -> A, B
+    there -> A, C
+    adit  -> B
+    we    -> C
+    go    -> C
+"Inverted" means flipped: page -> words became word -> pages.
+That flip is the whole trick. A search starts from a word, so with the
+flipped version I jump straight to the right pages with one lookup
+instead of reading every page to see if the word is in it.
+
+EXAMPLE
+Pages: A = "hi there", B = "hi adit", C = "there we go".
+Index:  hi -> {A, B}   there -> {A, C}   adit -> {B}
+        we -> {C}      go -> {C}
+Search "hi" -> A, B. Search "go" -> C.
+Search "hi there": intersect {A,B} and {A,C} -> {A}  (pages with both)
+
+CODE
+Map<String, Set<String>> index = new HashMap<>();
+// for each page, for each word:
+// index.computeIfAbsent(word, k -> new HashSet<>()).add(page);
+
+RANKING (a separate step)
+The index only FINDS candidate pages. A second step scores and orders
+them. Ties are broken using other signals (how often the word appears,
+title match, links from other sites, freshness).
+
+BIG O
+Lookup of one word: O(1) average (hash table).
+Building the index: read every page once.
+
+REAL USES
+- Search engines.
+- Searching inside a database or a big set of documents.
+
+
+CONNECTS TO
+Chapter 5: hash table with sets as values.
+Chapter 10 code: retainAll / removeAll on HashSets.
+Week 5: HashSet.
+
+STILL CONFUSING
+(how do real engines rank? Mark as "beyond the book" if so.)
+==================================================
