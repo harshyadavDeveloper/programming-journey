@@ -10,8 +10,6 @@
 
 In plain words: a subclass can add, but it must not break what the parent promised.
 
-_(The rule above is from the book. After re-reading, write it in your own words here.)_
-
 ## EXAMPLE
 
 This is the Penguin problem from the pillars note. `Penguin extends Bird` inherits `fly()` and throws an error. Any code that loops over birds and calls `fly()` now crashes, so Penguin is **not substitutable** for Bird. The fix is to give `fly()` only to birds that can fly.

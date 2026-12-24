@@ -8,8 +8,6 @@
 
 **A class should have just one reason to change.** Give each class one part of the functionality and keep that responsibility fully inside it. The main goal is to reduce complexity.
 
-_(The rule above is from the book. After re-reading, write it in your own words here.)_
-
 ## EXAMPLE
 
 A `ShoppingCart` that totals items, prints the receipt **and** saves to the database has three reasons to change: pricing rules, receipt layout and the database schema. A change for one risks breaking the others. The fix is one class per job.

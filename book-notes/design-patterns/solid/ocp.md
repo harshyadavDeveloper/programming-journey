@@ -10,8 +10,6 @@
 - **Open**: you can extend it, add new behavior.
 - **Closed**: it is ready for others to use. Its interface is clearly defined and will not change, so I don't edit its code.
 
-_(The rule above is from the book. After re-reading, write it in your own words here.)_
-
 ## EXAMPLE
 
 `Order` calculates shipping with `if (type == 'ground') ... else if (type == 'air')`. Adding a drone option means reopening a class that is already tested. Instead, put each shipping type in its own class behind an interface, and `Order` never changes again.
