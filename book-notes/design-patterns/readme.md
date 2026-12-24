@@ -1,19 +1,10 @@
-design-patterns/
-README.md <- progress tracker + index
-
-00-foundations/
-oop-basics.md
-oop-pillars.md
-relations-between-objects.md
-what-is-a-design-pattern.md
-features-of-good-design.md
-design-principles.md
-solid/
-srp.md srp.dart <- bad + good versions in one file
-ocp.md ocp.dart
-lsp.md lsp.dart
-isp.md isp.dart
-dip.md dip.dart
+    design-principles.md
+    solid/
+      srp.md      srp.dart       <- bad + good versions in one file
+      ocp.md      ocp.dart
+      lsp.md      lsp.dart
+      isp.md      isp.dart
+      dip.md      dip.dart
 
 creational/
 factory-method/ notes.md factory_method.dart
