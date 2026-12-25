@@ -101,10 +101,15 @@ This matches the folders in the repo, so each pattern note lives under its group
 3. Write the intent of Singleton in one sentence, in your own words (peek ahead, then check yourself).
 4. Which group would you put "notify screens when data changes" in?
 
+## STILL CONFUSING
+
+- _(fill in after re-reading)_
+- Suggested to check: where does a pattern end and an architecture (like MVVM) begin?
+
 ## REAL LIFE USES
 
 - **Observer**: `ChangeNotifier`, `ValueNotifier` and Streams.
 - **Composite**: the widget tree, where widgets contain widgets.
 - **Decorator**: wrapping widgets with `Padding` or `Opacity`.
 - **Strategy**: passing a different function or callback to change behavior.
-- **Factory Method**: Dart `factory` constructors.
+- **Factory Method**: `StatefulWidget.createState()`, where each widget subclass decides which `State` to create. (Dart `factory` constructors are a related idea, closer to a Simple Factory.)
