@@ -42,6 +42,20 @@ Cover these points:
 - Can a Cubit use them? Why or why not?
 
 Your answer:
+An event transformer decides how a Bloc handles an event that arrives while an earlier event is still being processed. I pass it as the transformer: parameter when I 
+register the handler with on<Event>(). The built-in ones come from the bloc_concurrency package.
+
+The default is concurrent(): every event's handler runs at the same time, with no ordering guarantee. sequential() queues events and runs them one at a time, in order, 
+so I use it when accuracy matters, like adjusting a balance. droppable() ignores any event that arrives while a handler is running, and the dropped events are lost, so 
+I use it for the pay or login button, where repeats are noise. restartable() keeps only the latest: when a new event arrives, the running handler is cancelled and the 
+new one starts, which suits search-as-you-type.
+
+One precision point on cancel: it cancels the handler's event subscription, so the old handler can't emit anything more. It does not cancel the underlying work. An 
+HTTP request already in flight continues unless I use a cancellable client, like Dio's CancelToken.
+
+Debounce is not built in. I write a custom transformer with stream_transform or rxdart, and combine it with restartable for search.
+
+A Cubit can't use transformers, because it has no events, just methods calling emit. If I need that control, I use a Bloc, or guard the method manually.
 
 */
 
@@ -72,6 +86,20 @@ Then answer:
   Pay button?
 
 Your answer:
+on<LoginPressed>(_onLogin, transformer: ...);
+
+Future<void> _onLogin(event, emit) async {
+  emit(state.copyWith(status: loading));
+  await api.login();          // 1000 ms
+  emit(state.copyWith(status: success));
+}
+With two taps 100 ms apart and 1000 ms requests: concurrent sends two requests. The UI sees loading at 0 and success at 1000, and the duplicate emits are ignored by 
+the equal-state rule. Droppable sends one request, and the transformer drops the second event. Sequential sends two, one after the other, so the user sees loading, 
+success, then loading and success again by 2000 ms. Restartable sends two requests too, because cancel stops the handler, not the HTTP call. The first handler's 
+success is never emitted, so the UI shows success at 1100 ms.
+
+For Login I use droppable: a second tap is noise, so it sends one request and avoids the double work. On a Pay button, leaving the default concurrent means two taps 
+start two payment requests, so the user can be charged twice. I'd use droppable there, plus an idempotency key on the server for safety.
 
 */
 
