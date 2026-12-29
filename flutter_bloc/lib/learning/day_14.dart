@@ -131,6 +131,21 @@ Questions:
   not? Is debounce included in bloc_concurrency?
 
 Your answer:
+The requests return at 900 ms for 'a', 400 ms for 'ab', and 800 ms for 'abc'.
+
+With concurrent, all three handlers run at once. The emits happen at 400, 800 and 900 ms, so the screen ends up showing the results for 'a', the oldest query, because 
+it returned last. That's incorrect: an out-of-order response bug.
+
+With sequential, each request waits for the previous one. The emits happen at 900, 1200 and 1800 ms. The final result is 'abc', which is correct, but the user waits 
+1.8 seconds and passes through results they don't care about.
+
+With restartable, each new event cancels the previous handler, so only the 'abc' handler emits, at 800 ms. The 'a' and 'ab' responses still arrive, but their emits 
+are ignored. It's correct and the fastest. It does not stop the HTTP requests for 'a' and 'ab', because cancel stops the handler's subscription, not the network call. 
+To cancel the call itself I'd need something like Dio's CancelToken.
+
+Debounce adds something restartable doesn't: restartable only decides which result to use, but still sends a request per keystroke. A 300 ms debounce waits for a 
+pause in typing, so it sends far fewer requests. It isn't in bloc_concurrency, so I write a custom transformer with stream_transform or rxdart and combine it with 
+restartable
 
 */
 
@@ -157,6 +172,19 @@ and the registration line for (a), and the registration
 line for (b) (assume the handler is _onSearch).
 
 Your answer:
+(a) droppable. A second tap while a payment is running is noise, so it's ignored and the user can't be charged twice (plus an idempotency key on the server for safety).
+(b) restartable. Each new keystroke cancels the previous handler so only the latest query's result is emitted (and I'd add a debounce to send fewer requests).
+(c) sequential. Every tap changes server data and the order matters, so events are queued and processed one at a time, in order, with none lost.
+(d) restartable. Only the latest refresh matters, so a new tap cancels the old handler and stale results are never emitted.
+(e) concurrent (the default). The handler is synchronous and instant, so there's nothing to overlap or cancel, and no transformer is needed.
+
+// (a) import and registration
+import 'package:bloc_concurrency/bloc_concurrency.dart';
+
+on<PayPressed>(_onPay, transformer: droppable());
+
+// (b) registration
+on<SearchChanged>(_onSearch, transformer: restartable());
 
 */
 
