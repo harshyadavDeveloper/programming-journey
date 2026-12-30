@@ -64,7 +64,7 @@ Q3. Cubit vs Bloc: when would you pick each?
     cannot do.
 
 Your answer:
-"Cubit and Bloc are both built on BlocBase: both hold a state, expose it as a stream, and are provided and consumed the same way in the UI. The difference is how 
+Cubit and Bloc are both built on BlocBase: both hold a state, expose it as a stream, and are provided and consumed the same way in the UI. The difference is how 
 changes are triggered.
 
 A Cubit exposes methods. The UI calls increment(), and the Cubit runs the logic and emits a new state. It's simple, with little boilerplate. A Bloc adds an event 
@@ -87,7 +87,11 @@ Q4. BlocBuilder, BlocListener and BlocConsumer, with
     between emit and the screen.
 
 Your answer:
-
+BlocBuilder is for UI. Its builder returns a widget and may run many times, so it should have no side effects. BlocListener is for one-off actions like navigation or 
+snackbars. Its listener returns void and runs once per state change, not for the initial state.
+BlocConsumer combines the two, for when one bloc needs both. It's for readability, not performance.
+There are two filtering layers. First, the bloc drops an emitted state that equals the current one, which is why we often use Equatable. Second, buildWhen and listenWhen 
+compare previous and current states to decide whether to rebuild or run the listener.
 */
 
 /*
@@ -96,6 +100,15 @@ Q5. context.read vs context.watch vs context.select.
     rebuilds, and why selecting a List is risky.
 
 Your answer:
+
+All three access a bloc through BuildContext, but they differ in subscription.
+context.read returns the bloc without subscribing, so nothing rebuilds. I use it in onPressed, initState and other callbacks. It's technically allowed in build, but I avoid 
+reading state that way because the UI can go stale.
+context.watch subscribes, and rebuilds the widget owning that context on every new state.
+context.select subscribes too, but rebuilds only when the selected value changes.
+watch and select are not allowed outside the build phase, such as in onPressed, initState or dispose, because there's no rebuild to subscribe to there. select also can't be 
+called with the parent's context inside lazy builders like ListView.builder's itemBuilder.
+Finally, selecting a list is risky if I mutate it in place. The old and new values are the same object, so the change goes unnoticed. I always emit a new list
 
 */
 
