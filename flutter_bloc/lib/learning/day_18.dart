@@ -1,0 +1,229 @@
+/*
+========================================================
+   FLUTTER BLOC — DAY 18: MOCK INTERVIEW
+========================================================
+
+Rules:
+- Answer in your own words, as if speaking to an
+  interviewer. Rapid-fire: 3 to 6 sentences each.
+- Do not look at your old files.
+- Write code as code, and answer every bullet.
+- Give yourself about 40 minutes.
+*/
+
+/*
+========================================================
+PART A — RAPID FIRE
+========================================================
+
+Q1. Explain Bloc and its data flow. Why use it instead of
+    setState?
+    Cover: UI, event, Bloc, state, who emits, why the UI
+    never changes state itself.
+
+Your answer:
+Bloc is an event-based state management pattern with a strict one-directional data flow. It separates business logic from the UI, and each part has one responsibility.
+
+The UI shows the current state and captures user interaction. When the user does something, the UI adds an event to the Bloc, like LoginPressed. Events are plain 
+classes describing what happened, and they are the Bloc's input. The Bloc sits between the UI and the repositories. It receives the event, runs the business logic, 
+and emits a new state. Only the Bloc can emit. State is an immutable snapshot of what the UI should show, like loading, success or failure. The UI listens to the state 
+stream through BlocBuilder or BlocListener and rebuilds.
+
+The UI never changes state itself, because then there would be two sources of truth. Bugs become unpredictable, logic gets tangled into widgets, and I can't trace why 
+something changed.
+
+Compared with setState, which keeps state inside one widget and mixes logic with UI, Bloc keeps state and logic outside the widget tree. It can be shared across 
+screens through the provider, rebuilds only the widgets that depend on it, and is easy to unit-test as plain Dart with a mocked repository. Every change is also 
+traceable, since each one comes from an event, which BlocObserver can log
+*/
+
+/*
+Q2. Why do Bloc states need value equality (Equatable or
+    Freezed)?
+    Cover: what the Bloc does when you emit a state equal to
+    the current one, the one exception to that rule, and
+    what happens to rebuilds if the state has no value
+    equality.
+
+Your answer:
+By default Dart compares objects by identity, so two states with identical values are not equal. Bloc relies on == in its emit: if the new state equals the current 
+state, the emit is ignored. It never reaches the stream, so BlocBuilder, BlocListener and BlocObserver don't see it, and no rebuild happens. That saves unnecessary 
+work.
+
+To make that work, states need value equality, with Equatable's props or Freezed's generated ==. Without it, every emitted state is a new object and counts as 
+different, so the UI rebuilds on every emit even when nothing changed, and blocTest fails because expected and emitted states never compare equal.
+
+Two things to remember: the initial state is never emitted, so it isn't delivered to listeners or included in test expectations, and a repeated equal emit, like the 
+same error twice, is silently swallowed, so a snackbar listener won't fire again. I fix that by emitting loading in between
+
+*/
+
+/*
+Q3. Cubit vs Bloc: when would you pick each?
+    Cover: what they share, what a Bloc adds, what a Cubit
+    cannot do.
+
+Your answer:
+"Cubit and Bloc are both built on BlocBase: both hold a state, expose it as a stream, and are provided and consumed the same way in the UI. The difference is how 
+changes are triggered.
+
+A Cubit exposes methods. The UI calls increment(), and the Cubit runs the logic and emits a new state. It's simple, with little boilerplate. A Bloc adds an event 
+layer: the UI calls add(Event), and an on<Event> handler processes it and emits. That gives a clear, traceable flow, since every state change is tied to an event, 
+and it enables event transformers like debounce, droppable, restartable and sequential for concurrency control.
+
+What a Cubit cannot do is use transformers, and it has no onEvent or onTransition in BlocObserver, so you see what changed but not why.
+
+I pick a Cubit for straightforward operations like a counter, a theme toggle or simple form fields. I pick a Bloc when I need concurrency control, like 
+search-as-you-type or a Pay button, or when explicit events and traceability matter, like auth flows. I can mix both, and moving a Cubit to a Bloc later is easy 
+because the states and widgets stay the same
+
+*/
+
+/*
+Q4. BlocBuilder, BlocListener and BlocConsumer, with
+    buildWhen and listenWhen.
+    Cover: what each is for and what its callback returns,
+    when to use BlocConsumer, and the two filtering layers
+    between emit and the screen.
+
+Your answer:
+
+*/
+
+/*
+Q5. context.read vs context.watch vs context.select.
+    Cover: which subscribe, where each is allowed, what
+    rebuilds, and why selecting a List is risky.
+
+Your answer:
+
+*/
+
+/*
+Q6. Providing a Bloc: where and how.
+    Cover: BlocProvider create vs BlocProvider.value, who
+    closes the Bloc, root-level vs screen-level scope,
+    lazy creation, and RepositoryProvider with constructor
+    injection.
+
+Your answer:
+
+*/
+
+/*
+Q7. Event transformers.
+    Cover: the default, droppable, restartable and
+    sequential, what restartable cancels and what it does
+    not, and how you would get a debounce.
+
+Your answer:
+
+*/
+
+/*
+Q8. How do you test a Bloc?
+    Cover: why it is easy, blocTest and its main parameters,
+    how states are compared, what is and is not in expect,
+    and how you mock the repository.
+
+Your answer:
+
+*/
+
+/*
+========================================================
+PART B — SCENARIOS
+========================================================
+
+Q9. DEBUG IT
+
+  class CartState extends Equatable {
+    final List<String> items;
+    const CartState({this.items = const []});
+    // copyWith and props [items] as usual
+  }
+
+  (a) void add(String item) {
+        state.items.add(item);
+        emit(state);
+      }
+
+  (b) final List<String> _items = [];
+      void add(String item) {
+        _items.add(item);
+        emit(state.copyWith(items: _items));
+      }
+
+  Questions:
+  - (a) What happens on the very first call, and why?
+  - (b) What does the user see after the first add, and after
+    the second add? Why?
+  - Write the one-line fix for (b).
+
+Your answer:
+
+*/
+
+/*
+Q10. THE REPEATING SNACKBAR
+
+  On the login screen, after a failed login, EVERY keystroke
+  in the email field shows the error snackbar again. The
+  screen uses a BlocListener with no listenWhen, and the
+  listener shows a snackbar when state.loginStatus is
+  LoginState.error.
+
+  Questions:
+  - Why does it happen? (Why does typing trigger the
+    listener, and why does the equal-state rule not help?)
+  - Write the fix.
+  - Why must the snackbar for a SECOND identical failure
+    still appear when the user taps Login again? What line in
+    the handler makes that work?
+
+Your answer:
+
+*/
+
+/*
+Q11. DESIGN A SCREEN
+
+  Design a products screen with: loading the list, a search
+  box, pull-to-refresh, and an error state with a Retry
+  button.
+
+  Cover, in short bullets:
+  - Events and states. (Union or single class? Why?)
+  - Where the repository lives and how the Bloc gets it.
+  - Which transformer for search and for refresh.
+  - Which widgets (BlocBuilder, BlocListener,
+    BlocConsumer or BlocSelector) for the list, the search
+    box, a "no results" message and an error snackbar.
+  - One test you would write.
+
+Your answer:
+
+*/
+
+/*
+Q12. EQUATABLE OR FREEZED?
+
+  Questions:
+  - Give two advantages and two disadvantages of Freezed over
+    Equatable plus a hand-written copyWith.
+  - What is the null pitfall in a hand-written
+    copyWith(file ?? this.file), and how does Freezed
+    differ?
+  - Which would you choose for a small project, and why?
+
+Your answer:
+
+*/
+
+void main() {}
+
+/*
+========================================================
+                  END OF DAY 18
+========================================================
+*/
