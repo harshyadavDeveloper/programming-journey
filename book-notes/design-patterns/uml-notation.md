@@ -20,13 +20,13 @@ Quick reference for reading and drawing the class diagrams in this repo. Diagram
 +---------------------+
 ```
 
-| Mark | Meaning | Dart |
-|---|---|---|
-| `+` | public | normal name |
-| `-` | private | `_name` (private to the file, not the class) |
-| `#` | protected | no keyword in Dart |
-| `<<interface>>` | only method signatures, no state | `abstract interface class` |
-| `<<abstract>>` | cannot be instantiated | `abstract class` |
+| Mark            | Meaning                          | Dart                                         |
+| --------------- | -------------------------------- | -------------------------------------------- |
+| `+`             | public                           | normal name                                  |
+| `-`             | private                          | `_name` (private to the file, not the class) |
+| `#`             | protected                        | no keyword in Dart                           |
+| `<<interface>>` | only method signatures, no state | `abstract interface class`                   |
+| `<<abstract>>`  | cannot be instantiated           | `abstract class`                             |
 
 ```mermaid
 classDiagram
@@ -57,14 +57,14 @@ Implementation  A - - - - - -|> B    dashed line, hollow triangle  "A promises B
 Inheritance     A ----------|> B     solid line, hollow triangle   "A is a B"
 ```
 
-| Relation | Mermaid | Test question | How it looks in Dart |
-|---|---|---|---|
-| Dependency | `A ..> B` | Does A only touch B briefly? | B appears in a parameter, local variable or return type |
-| Association | `A --> B` | Does A keep a reference to B? | `final B b;` as a field |
-| Aggregation | `A o-- B` | Does B live on if A is deleted? | B is **passed in** through the constructor |
-| Composition | `A *-- B` | Does B die with A? | A **creates** B itself (`B()` inside A) |
-| Implementation | `A ..\|> B` | Does A fulfil an interface B? | `class A implements B` |
-| Inheritance | `A --\|> B` | Is A a kind of B? | `class A extends B` |
+| Relation       | Mermaid     | Test question                   | How it looks in Dart                                    |
+| -------------- | ----------- | ------------------------------- | ------------------------------------------------------- |
+| Dependency     | `A ..> B`   | Does A only touch B briefly?    | B appears in a parameter, local variable or return type |
+| Association    | `A --> B`   | Does A keep a reference to B?   | `final B b;` as a field                                 |
+| Aggregation    | `A o-- B`   | Does B live on if A is deleted? | B is **passed in** through the constructor              |
+| Composition    | `A *-- B`   | Does B die with A?              | A **creates** B itself (`B()` inside A)                 |
+| Implementation | `A ..\|> B` | Does A fulfil an interface B?   | `class A implements B`                                  |
+| Inheritance    | `A --\|> B` | Is A a kind of B?               | `class A extends B`                                     |
 
 Mixins (`with`) have no official arrow. Draw them like implementation and label them `<<mixin>>`.
 
@@ -92,12 +92,12 @@ classDiagram
 
 Numbers near the line say how many objects take part.
 
-| Mark | Meaning |
-|---|---|
-| `1` | exactly one |
+| Mark   | Meaning                |
+| ------ | ---------------------- |
+| `1`    | exactly one            |
 | `0..1` | zero or one (optional) |
-| `*` | zero or many |
-| `1..*` | one or many |
+| `*`    | zero or many           |
+| `1..*` | one or many            |
 
 ```mermaid
 classDiagram
