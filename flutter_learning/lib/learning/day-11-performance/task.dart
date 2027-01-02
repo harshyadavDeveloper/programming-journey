@@ -54,6 +54,13 @@ Q2. UI-THREAD JANK (MOST ASKED)
 you fix each one?"
 
 Your answer:
+UI-thread jank means building, layout or other Dart code is taking too long. I look for four causes.
+First, too many rebuilds. I split large widgets, move state closer to where it's used, use select and add const constructors.
+Second, heavy synchronous work, like parsing large JSON or sorting big lists. I move it off the UI isolate with Isolate.run or compute, and cache results instead of 
+recalculating them in build. Making a function async alone doesn't move it off the UI isolate.
+Third, creating futures, streams or controllers in build. I create them once, usually in initState, and dispose what needs disposing.
+Fourth, expensive layout, such as intrinsic dimensions or shrinkWrap on long lists. I simplify the layout and use ListView.builder or slivers.
+Then I profile again to confirm the improvement.
 
 
 ========================================================
@@ -63,6 +70,12 @@ Q3. RASTER-THREAD JANK
 "What causes jank on the raster thread, and how do you fix it?"
 
 Your answer:
+Raster jank means the GPU side is struggling to draw the frame, even if my Dart code is fast.
+The first cause is offscreen rendering through saveLayer, from things like group opacity, ShaderMask or backdrop blur. I reduce these effects or limit the area they cover.
+Second, expensive clipping and large blurred shadows, especially across many list items. I simplify them.
+Third, oversized images. I request properly sized images or set cacheWidth or cacheHeight, which also saves memory.
+Fourth, unnecessary repainting. I use RepaintBoundary to separate frequently changing content from static content.
+Finally, first-run stutter can come from shader compilation, which Impeller largely avoids by compiling shaders ahead of time. I verify every fix by profiling on a real device.
 
 
 ========================================================
